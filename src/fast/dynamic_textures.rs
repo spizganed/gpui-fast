@@ -1042,8 +1042,10 @@ impl WgpuContext {
     /// Allocates a GPU-written dynamic texture on this context's device.
     ///
     /// The view uses `color_texture_format()` and `RENDER_ATTACHMENT |
-    /// TEXTURE_BINDING`. There is no initial pixel upload. Render new contents
-    /// with `WgpuDynamicTexture::render`, then paint with its `paint` method.
+    /// TEXTURE_BINDING | COPY_DST`, so a producer can draw into it or copy a
+    /// GPU buffer or texture in (a video decoder's frame). There is no initial
+    /// pixel upload. Render new contents with `WgpuDynamicTexture::render`,
+    /// then paint with its `paint` method.
     pub fn create_dynamic_texture(&self, size: Size<DevicePixels>) -> Result<WgpuDynamicTexture> {
         anyhow::ensure!(!self.device_lost(), "dynamic texture device is lost");
         let limit = self.device.limits().max_texture_dimension_2d;
@@ -1066,7 +1068,9 @@ impl WgpuContext {
             sample_count: 1,
             dimension: wgpu::TextureDimension::D2,
             format: self.color_texture_format(),
-            usage: wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::RENDER_ATTACHMENT,
+            usage: wgpu::TextureUsages::TEXTURE_BINDING
+                | wgpu::TextureUsages::RENDER_ATTACHMENT
+                | wgpu::TextureUsages::COPY_DST,
             view_formats: &[],
         });
         let texture = DynamicTexture::new_gpu(size)?;

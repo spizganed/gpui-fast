@@ -183,7 +183,9 @@ fn gpu_written_textures_are_owned_clipped_and_context_local(cx: &mut gpui::TestA
             owner.as_ref().unwrap().render(window, |view| {
                 assert_eq!(
                     view.texture().usage(),
-                    wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::TEXTURE_BINDING
+                    wgpu::TextureUsages::RENDER_ATTACHMENT
+                        | wgpu::TextureUsages::TEXTURE_BINDING
+                        | wgpu::TextureUsages::COPY_DST
                 );
                 clear(&context, view, wgpu::Color::RED);
                 Ok(())
